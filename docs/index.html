@@ -1,0 +1,359 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Advanced machine learning — Vito Rozman</title><meta name="description" content="Labs and homework from the Advanced Machine Learning course: meta-learning, Hyperopt, node2vec, equation discovery and LSTMs."><style>
+*{box-sizing:border-box}
+:root{--ink:#111111;--green:#111111;--line:#e3e3e0;--soft:#f1f1ef}
+body{margin:0;color:var(--ink);background:#fafaf8;font:16px/1.6 "Helvetica Neue",Arial,sans-serif}
+.wrap{width:min(1160px,89%);margin:auto}
+header,footer{background:white;border-bottom:1px solid var(--line)}
+.bar,nav,.source,.tags,.action,.secondary,figcaption,footer .wrap,.eyebrow{display:flex;align-items:center}
+.bar{height:58px;justify-content:space-between}
+a{color:inherit;text-decoration:none}
+a:hover,.note a{color:var(--green);text-decoration:underline;text-underline-offset:5px}
+nav{gap:36px;font-size:15px;font-weight:500}
+.source,.action,.secondary{gap:12px;font-weight:550;font-size:15px}
+.source{border:1px solid #c9c9c5;padding:6px 16px;border-radius:8px}
+a span{font-size:20px;line-height:1}
+.hero,.output,.tables,.steps,.metrics{display:grid}
+.hero{grid-template-columns:1.08fr 1fr;gap:5%;align-items:center;padding:clamp(48px,5vw,76px) 0}
+.eyebrow{text-transform:uppercase;letter-spacing:1.6px;color:var(--green);font:600 12px/1.5 Menlo,monospace;gap:12px}
+.eyebrow:before{content:"";width:30px;height:2px;background:#f5c400}
+h1,h2,h3{letter-spacing:-.052em;line-height:1.06;font-weight:600}
+h1{font-size:clamp(40px,4.78vw,63px);margin:23px 0}
+em{color:var(--green);font-style:normal}
+p{color:#4d4d4d;margin:12px 0 22px}
+.hero p,.intro{font-size:18px;line-height:1.62;max-width:49ch}
+.tags{flex-wrap:wrap;gap:8px;margin:26px 0 38px}
+.tags span{background:var(--soft);border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:500;padding:4px 11px}
+.action,.secondary{display:inline-flex}
+.action{background:var(--green);color:white;padding:13px 22px;border-radius:8px;margin-right:24px}
+.action:hover{background:#000000;color:white;text-decoration:none}
+.secondary{color:var(--green)}
+figure{margin:0}
+.map{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:1.23;background:#d8dfce;--split:52%;isolation:isolate}
+.map img,.map input,.divider{position:absolute;inset:0}
+.map img{width:125%;top:-10%;filter:brightness(1.28)}
+.map .reference{filter:none;clip-path:inset(0 0 0 calc(var(--split) * .8))}
+.map b{position:absolute;top:17px;left:17px;background:#111111da;color:white;font-size:13px;letter-spacing:.2px;padding:5px 12px;border-radius:6px}
+.map b+b{left:auto;right:17px}
+.divider{left:var(--split);width:3px;background:white;transform:translateX(-50%)}
+.divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 2px 10px #0004;border-radius:50%;text-align:center;font:bold 24px/42px Arial;width:42px}
+.map input{opacity:0;cursor:ew-resize;width:100%;height:100%;margin:0}
+.map:focus-within{outline:3px solid var(--green);outline-offset:4px}
+figcaption{justify-content:center;gap:5%;margin-top:16px;color:#4a4a4a;font-size:13px}
+figcaption span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:#111111;margin-right:7px}
+figcaption span:nth-child(2):before{background:#ef825f}
+figcaption span:nth-child(3):before{background:#e8dcb2}
+figcaption span:last-child:before{background:#629dc5}
+.metrics{grid-template-columns:repeat(4,1fr);background:var(--soft);padding:30px 0;border-radius:14px;border:1px solid var(--line);text-align:center;color:#4a4a4a;font-size:15px}
+.metrics div+div{border-left:1px solid #d6d6d2}
+.metrics strong{display:block;color:var(--green);letter-spacing:-.045em;font-size:clamp(30px,3vw,42px);line-height:1.25;margin-bottom:4px}
+.chapter{padding:56px 0}
+.chapter+.chapter,footer{border-top:1px solid var(--line)}
+h2{font-size:clamp(32px,3.4vw,46px);margin:18px 0}
+.intro{max-width:78ch}
+.steps,.tables{grid-template-columns:1fr 1fr;gap:25px 5%;margin-top:36px}
+details{border-left:3px solid #f5c400;padding-left:22px}
+h3,caption{font-size:22px;font-weight:600;margin:0;letter-spacing:-.03em}
+details p{margin-bottom:0}
+table{text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+caption,th:first-child{text-align:left}
+caption{margin-bottom:12px}
+th,td{font-weight:400;padding:12px 8px;border-bottom:1px solid var(--line)}
+thead{color:#5c5c5c;font-size:14px}
+tbody tr:last-child{background:var(--soft);color:var(--green)}
+.note{font-size:14px;margin:24px 0 40px;max-width:95ch}
+.output{grid-template-columns:1fr min(32%,300px);gap:8%;align-items:center;margin-top:36px;border-top:1px solid var(--line);padding-top:36px}
+#mask{width:100%;height:auto;border-radius:12px;image-rendering:pixelated}
+select{font:inherit;margin-left:12px;padding:6px 16px;border:1px solid #bdbdb8;border-radius:6px;background:white;color:inherit}
+footer .wrap{padding:32px 0;gap:25px;flex-wrap:wrap;font-size:14px}
+.credit{display:flex;align-items:center;gap:16px;width:100%;border-bottom:1px solid var(--line);padding-bottom:22px;color:#4d4d4d}
+.course{margin-right:auto}
+.course a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.course strong{font-size:16px}
+.credit img{display:block}
+footer p{margin:0}
+.example{max-width:83ch;margin-bottom:38px}
+.example strong,.pipeline strong,.pipeline a{color:var(--green)}
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:0;list-style:none;counter-reset:stage;margin:24px 0 40px;color:#4d4d4d}
+.pipeline li{counter-increment:stage;position:relative}
+.pipeline li:before{content:counter(stage);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--green);color:white;font-weight:600}
+.pipeline li:not(:last-child):after{content:"";position:absolute;top:16px;left:40px;right:-16px;border-top:1px solid #cfcfcb}
+.pipeline strong{display:block;margin:10px 0 6px}
+.pipeline a{text-decoration:underline}
+summary{list-style:none;margin:0;font-size:18px;line-height:1.35;letter-spacing:-.02em}
+.steps{margin-top:24px}
+select{min-height:44px}
+.map input{touch-action:pan-y}
+footer strong{color:var(--ink)}
+@media(max-width:1000px){
+.pipeline{grid-template-columns:1fr 1fr}
+.pipeline li:nth-child(2):after{display:none}
+.hero,.tables{grid-template-columns:1fr;gap:40px}
+.hero{max-width:670px;margin:auto}
+h1{font-size:clamp(34px,8.5vw,66px)}
+.metrics{font-size:13px}
+.output{gap:5%}
+}
+
+.hero p a{font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.stage{margin-top:42px}
+.pipeline{margin-bottom:0}
+.switch{display:none}
+.divider span{display:grid;place-items:center;height:42px}
+summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:400 22px/1 Arial;color:var(--green)}
+details[open] summary:after{content:"−"}
+#comparison{scroll-margin-block-start:18vh}
+.example a{color:var(--green);font-weight:600;display:block;margin-bottom:4px}
+@media(max-width:720px){
+  body{background:white;font:16px/1.53 system-ui,sans-serif;letter-spacing:-.012em}
+  .wrap{width:min(89%,530px)}
+  header{position:sticky;top:0;z-index:5;background:#fffffff5;backdrop-filter:blur(12px)}
+  section,.output{scroll-margin-top:48px}
+  .bar{height:46px}
+  nav{gap:clamp(12px,4vw,25px);font-size:clamp(13px,3.55vw,15px);font-weight:550;color:#5c5c5c}
+  nav a,.source,footer .wrap>a,.credit>a{display:flex;align-items:center;min-height:44px}
+  nav a{height:46px;position:relative}
+  nav a[aria-current]{color:var(--green)}
+  nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--green);border-radius:3px}
+  .source{border:none;padding:0;gap:3px;font-size:13px;font-weight:650}
+  .source span{font-size:16px}
+  .hero{padding:20px 0 18px;gap:16px}
+  .tags,.action,.secondary,.metrics div:nth-child(n+3){display:none}
+  .stage{margin-top:32px}
+  h1,h2,h3{font-weight:680;line-height:1.12;text-wrap:balance}
+  h1{font-size:min(9.15vw,52px);margin:8px 0 10px;letter-spacing:-.053em}
+  .hero p,.intro{font-size:16px;line-height:1.53}
+  .hero p{margin:0;font-size:15px;line-height:1.48}
+  .map{aspect-ratio:1.25;border-radius:14px}
+  .map b{font-size:11px;top:12px;left:12px;padding:5px 9px;font-weight:550}
+  .map b+b{right:12px}
+  .divider{width:2px}
+  figcaption{font-size:clamp(11px,3.25vw,14px);justify-content:space-evenly;gap:0;margin-top:12px}
+  figcaption span:before{width:9px;height:9px;margin-right:5px;border-radius:2px}
+  .metrics{grid-template-columns:1fr 1fr;padding:18px 0;border:none;background:#f1f1ef;font-weight:500;font-size:clamp(11px,3.15vw,14px)}
+  .metrics strong{font-size:min(7.5vw,36px);font-weight:670;line-height:1.15}
+  .chapter{padding:40px 0}
+  .eyebrow{font-size:11px;gap:9px}
+  .eyebrow:before{width:22px}
+  h2{font-size:clamp(27px,7vw,34px);margin:12px 0 14px;letter-spacing:-.04em}
+  h3{font-size:22px;letter-spacing:-.035em}
+  .example{padding:14px 16px;border-radius:10px;background:var(--soft);font-size:14px;margin:18px 0 32px}
+  .pipeline{grid-template-columns:1fr;gap:22px;margin:22px 0 0;font-size:15px}
+  .pipeline li{padding-left:42px}
+  .pipeline li:before{position:absolute;left:0;top:0;width:28px;height:28px;font-size:13px}
+  .pipeline strong{margin:0 0 5px;color:var(--ink);font-size:16px}
+  .pipeline li:not(:last-child):after{display:block;left:14px;top:34px;bottom:-16px;border-left:1px solid #cfcfcb;border-top:none;right:auto}
+  .steps,.output{grid-template-columns:1fr;gap:0}
+  .steps{margin-top:16px;border-top:1px solid var(--line)}
+  details{padding:0;border:none;border-bottom:1px solid var(--line)}
+  summary{font-size:16px;min-height:54px;font-weight:600}
+  details p{font-size:15px;margin:0 0 18px}
+  .switch.ready{display:flex;background:#ececea;border-radius:11px;padding:4px;margin:22px 0 10px}
+  .switch button{flex:1;background:none;color:#5c5c5c;border:none;font:600 14px system-ui;min-height:44px;border-radius:8px;cursor:pointer}
+  .switch [aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 5px #00000022}
+  .ready+.tables{margin-top:0}
+  .ready+.tables caption{position:absolute;clip-path:inset(100%)}
+  .ready+.tables .inactive{display:none}
+  table,thead{font-size:clamp(12px,3.4vw,15px);line-height:1.4}
+  th,td{padding:14px 5px}
+  thead th{font-weight:500;text-wrap:balance}
+  tbody th{font-weight:550}
+  .note{margin:15px 0 32px}
+  .output{padding-top:30px;margin-top:28px}
+  .picker{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:600}
+  select{min-width:94px}
+  footer .wrap{display:block;padding:28px 0}
+  .credit{flex-wrap:wrap;justify-content:space-between;gap:10px 6px;padding-bottom:14px;border:0;font-size:13px}
+  .course{width:100%;font-size:14px;line-height:1.6}
+  .credit img{width:clamp(98px,28vw,136px);height:auto}
+  footer .wrap>a{border-top:1px solid var(--line);min-height:48px;color:var(--green);font-weight:550}
+}
+.chart{background:white;border:1px solid var(--line);border-radius:16px;padding:18px 18px 10px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.chart-head b{font-size:15px;font-weight:600}
+.switch2{display:flex;background:#ececea;border-radius:9px;padding:3px}
+.switch2 button{background:none;border:none;font:600 13px/1 inherit;color:#5c5c5c;padding:8px 14px;border-radius:7px;cursor:pointer;min-height:34px}
+.switch2 [aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 5px #00000022}
+#knn{width:100%;height:auto;display:block;font:12px "Helvetica Neue",Arial,sans-serif}
+#knn .grid{stroke:var(--line)}#knn .ax{fill:#7a7a7a}
+#knn path.line{fill:none;stroke:var(--green);stroke-width:2.5;transition:d .5s}
+#knn circle{fill:var(--green);transition:cy .5s}
+#knn .ghost{fill:none;stroke:#e0a800;stroke-width:1.5;stroke-dasharray:4 4}
+#knn .hover{stroke:#f5c400;stroke-dasharray:2 3}
+.readout{font-size:13px;margin:4px 0 0;color:#5c5c5c;min-height:21px}
+figcaption span:nth-child(2):before{background:#e0a800}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:32px}
+.lab{display:flex;flex-direction:column;gap:6px;background:white;border:1px solid var(--line);border-radius:12px;padding:20px;transition:border-color .2s,transform .2s}
+.lab:hover{text-decoration:none;color:inherit;border-color:#f5c400;transform:translateY(-2px)}
+.lab small{font:600 11px/1.4 Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--green)}
+.lab strong{font-size:18px;letter-spacing:-.02em;line-height:1.3}
+.lab span{color:#4d4d4d;font-size:15px;flex:1}
+.lab i{font-style:normal;color:var(--green);font-weight:600;font-size:14px;margin-top:6px}
+.tables.one{grid-template-columns:minmax(0,760px)}
+.equation{margin:32px 0 8px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:28px;text-align:center;font:500 clamp(18px,2.4vw,28px)/1.5 Georgia,serif;color:var(--ink)}
+.equation span{color:var(--green)}
+.equation small{display:block;font:500 13px/1.5 Menlo,monospace;color:#5c5c5c;margin-top:10px;letter-spacing:.5px}
+.aside{border-left:3px solid #f5c400;padding-left:22px}
+.aside h3{margin-bottom:6px}
+@media(max-width:720px){.chart{padding:14px 12px 6px}.labs{grid-template-columns:1fr;gap:12px;margin-top:20px}.equation{padding:20px 14px}.aside{border:none;padding:0}.tables{gap:28px}}
+.lab span{line-height:1.5;font-size:15px}
+.tables tbody tr:last-child{background:none;color:inherit}
+.tables tbody tr.win{background:var(--soft);color:var(--green)}
+.tables td:first-of-type{text-align:right}
+
+:root{--y:#f5c400;--ys:#fff6cc}
+h1 em{background:linear-gradient(transparent 62%,var(--y) 62%,var(--y) 90%,transparent 90%);padding:0 2px}
+.action{background:var(--y);color:#111}.action:hover{background:#111;color:var(--y)}
+.secondary{color:#111;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:6px}
+.source:hover{border-color:#111}
+.pipeline li:before{background:var(--y);color:#111}
+.pipeline strong{color:#111}
+.eyebrow{color:#5c5c5c}
+.metrics strong{color:#111}
+.metrics strong:after{content:"";display:block;width:28px;height:4px;background:var(--y);margin:8px auto 0;border-radius:2px}
+.tables tbody tr.win{background:var(--ys);color:#111}
+.switch2 [aria-pressed=true]{background:#111;color:var(--y)}
+.lab small{color:#7a6200}.lab i{color:#111;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:4px}
+.lab:hover{border-color:var(--y);box-shadow:0 4px 0 var(--y)}
+.equation{background:#111;border-color:#111;color:#f3f3f1}.equation span{color:var(--y)}.equation small{color:#bdbdb8}
+a:hover{color:#111;text-decoration-color:var(--y)}
+#knn circle{fill:#111}#knn path.line{stroke:#111}
+summary:after{color:#111}
+footer{background:#111;color:#e9e9e6;border-top:none}footer .credit{color:#bdbdb8;border-color:#333}footer strong{color:white}footer .wrap>a{color:#e9e9e6}footer a:hover{color:var(--y)}
+footer p{color:#c8c8c4}#knn .ghost{stroke:#d9a400;stroke-width:2}</style></head><body>
+<header><div class="wrap bar">
+<nav><a href="#overview">Overview</a><a href="#labs">Labs</a><a href="#projects">Projects</a></nav>
+<a class="source" href="https://github.com/vitorozman/Advanced_ML">GitHub <span>↗</span></a>
+</div></header>
+<main class="wrap">
+<section class="hero" id="overview">
+<div>
+<div class="eyebrow">Course portfolio</div>
+<h1>Advanced machine learning<br><em>from sklearn to LSTMs</em></h1>
+<p>Labs and homework from the Advanced Machine Learning course at the Faculty of Mathematics and Physics, Ljubljana. It covers meta-learning, hyperparameter search, graph embeddings, equation discovery and recurrent neural networks.</p>
+<div class="tags"><span>Python</span><span>scikit-learn</span><span>OpenML</span><span>Hyperopt</span><span>node2vec</span><span>PySR</span><span>PyTorch</span></div>
+<a class="action" href="#projects">View projects <span>↓</span></a>
+<a class="secondary" href="#labs">Browse labs <span>↓</span></a>
+</div>
+<figure>
+<div class="chart">
+<div class="chart-head"><b>Does scaling matter?</b>
+<div class="switch2" role="group" aria-label="Feature scaling">
+<button data-s="raw" aria-pressed="false">Raw</button><button data-s="sc" aria-pressed="true">Scaled</button></div></div>
+<svg id="knn" viewBox="0 0 520 330" role="img" aria-label="Cross-validated AUC of k-nearest neighbours for k from 1 to 30"></svg>
+<p class="readout" id="readout">Hover the chart to read a value</p>
+</div>
+<figcaption><span>Cross-validated AUC, k-nearest neighbours</span><span>Dashed: the other setting</span></figcaption>
+</figure>
+</section>
+<div class="metrics">
+<div><strong>0.888</strong>Best test AUC</div>
+<div><strong>0.013%</strong>Equation error</div>
+<div><strong>29</strong>Notebooks</div>
+<div><strong>3</strong>Homework projects</div>
+</div>
+
+<section class="chapter" id="labs">
+<div class="eyebrow">Labs</div>
+<h2>The course, lab by lab</h2>
+<p class="intro">Each lab is a Jupyter notebook with exercises and a solved version. The course was taught in Slovenian, so notebook text is in Slovenian. The code, charts and results are easy to follow either way.</p>
+<div class="labs">
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje1/vaje1_resitva.ipynb"><small>Lab 1</small><strong>Machine learning in Python</strong><span>A recap of the scikit-learn workflow: splitting data, fitting models and scoring them.</span><i>Open notebook ↗</i></a>
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje2/vaje2_resitve.ipynb"><small>Labs 2–3</small><strong>Meta-learning</strong><span>Describe datasets with meta-features and use them to predict which algorithm will work best.</span><i>Open notebook ↗</i></a>
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje4/vaje4_resitve.ipynb"><small>Lab 4</small><strong>Hyperparameter search</strong><span>Automated tuning with Hyperopt in place of a manual grid.</span><i>Open notebook ↗</i></a>
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje7_8_9_kompleksni/kompleksni3.ipynb"><small>Labs 7–9</small><strong>Complex data types</strong><span>Yelp business data as one-to-many tables, relational trees and node2vec graph embeddings.</span><i>Open notebook ↗</i></a>
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje10_odkrivanje-enacb/vajeED_2_resitve.ipynb"><small>Lab 10</small><strong>Equation discovery</strong><span>The BACON algorithm and probabilistic grammars with ProGED, using domain knowledge.</span><i>Open notebook ↗</i></a>
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje12_globoko_ucenje/vajeGU_1_resitve.ipynb"><small>Lab 12</small><strong>Neural networks in PyTorch</strong><span>Building and training feed-forward networks from scratch.</span><i>Open notebook ↗</i></a>
+<a class="lab" href="https://github.com/vitorozman/Advanced_ML/blob/main/Vaje13_RNN/vajeGU_2_resitve.ipynb"><small>Lab 13</small><strong>Recurrent networks</strong><span>Hand-written RNN, GRU and LSTM cells for time-series forecasting.</span><i>Open notebook ↗</i></a>
+</div>
+</section>
+
+<section class="chapter" id="projects">
+<div class="eyebrow">Project 1 · Model selection</div>
+<h2>Three ways to pick a model</h2>
+<p class="intro">On one binary classification dataset, I compared three ways of choosing a model: a manual grid over k-NN, SVM and random forest, automated search with Hyperopt, and meta-learning. For meta-learning I found the three most similar datasets among 50 from OpenML and reused the models that scored best on them.</p>
+<ol class="pipeline">
+<li><strong>Manual grid</strong>k from 1 to 30, three SVM kernels, and 100 random forest depth and split combinations, each scored by cross-validated AUC.</li>
+<li><strong>Hyperopt</strong>The same search space plus minimum leaf size, explored automatically. It ran much faster on scaled features.</li>
+<li><strong>Meta-learning</strong>General, statistical, information-theoretic and model-based meta-features. The nearest neighbours were PieChart2, cardiotocography and wdbc.</li>
+<li><strong>Held-out test</strong>Every winner was scored once on a 20% test split that it never saw during selection.</li>
+</ol>
+<div class="tables one">
+<table><caption>Best model from each approach</caption>
+<thead><tr><th>Approach</th><th>Model</th><th>CV AUC</th><th>Test AUC</th></tr></thead>
+<tbody>
+<tr class="win"><th>Manual grid</th><td>Random forest</td><td>0.9280</td><td><strong>0.8880</strong></td></tr>
+<tr><th>Hyperopt</th><td>Random forest</td><td><strong>0.9281</strong></td><td>0.8473</td></tr>
+<tr><th>Meta-learning</th><td>XGBoost</td><td>0.9263</td><td>0.8135</td></tr>
+</tbody></table>
+</div>
+<p class="note">All three land within 0.002 of each other in cross-validation, but the gap widens on the test set. My takeaway: use meta-learning to shortlist model families, Hyperopt to tune them, and a final manual check around the chosen settings.</p>
+</section>
+
+<section class="chapter">
+<div class="eyebrow">Project 2 · Equation discovery</div>
+<h2>Finding the law behind a cooling tower</h2>
+<p class="intro">The task was to recover a made-up equation for heat flow <i>Q</i> in a cooling tower from water temperature, air temperature, wind angle and an insulation index. Plain linear, lasso and ridge regression failed. Engineering features from the domain hints helped, and symbolic regression with PySR found a short, readable formula.</p>
+<div class="equation">
+<span>Q =</span> sin θ · (3/2 − η) · √(4 (T<sub>w</sub> − T<sub>a</sub>) / 69)
+<small>Relative error 0.0133% · complexity 13</small>
+</div>
+<div class="steps">
+<details open><summary>Use what is already known</summary><p>Heat flow depends on the temperature difference, peaks when wind is perpendicular to the tower and falls as insulation rises. I turned these hints into candidate features such as T<sub>w</sub> − T<sub>a</sub>, its square root, sin θ and −η.</p></details>
+<details open><summary>Let the search build the formula</summary><p>PySR combined +, −, ×, ÷ with sin, cos, square, cube, square root and inverse, using MSE as the loss, a complexity limit of 20 and nesting depth of 10.</p></details>
+<details open><summary>Write my own search</summary><p>In the advanced part I implemented a grammar-based search that raises the probability of rules used in better equations. It recovered y = x₁⁵x₂³ within 400 iterations but struggled on a linear target.</p></details>
+<details open><summary>How far I trust it</summary><p>Every term matches the domain hints. The constants come from fitting the data, so I would trust the exact form in about 95% of cases.</p></details>
+</div>
+</section>
+
+<section class="chapter">
+<div class="eyebrow">Project 3 · Deep learning</div>
+<h2>Forecasting with recurrent networks</h2>
+<p class="intro">I forecast daily infection counts for individual Slovenian municipalities over 800 days, 7 and 30 days ahead. I compared a plain RNN, a GRU and an LSTM. The LSTM won, trained on each town separately in mini-batches, with counts scaled to between −1 and 1.</p>
+<div class="tables">
+<table><caption>Chosen LSTM settings</caption>
+<thead><tr><th>Hyperparameter</th><th>Searched</th><th>7 days</th><th>30 days</th></tr></thead>
+<tbody>
+<tr><th>Input window</th><td>7–40</td><td>20</td><td>30</td></tr>
+<tr><th>Hidden size</th><td>20, 32, 64</td><td>32</td><td>64</td></tr>
+<tr><th>Batch size</th><td>8–128</td><td>32</td><td>32</td></tr>
+<tr><th>Learning rate</th><td>10⁻¹–10⁻⁴</td><td>0.001</td><td>0.001</td></tr>
+</tbody></table>
+<div class="aside">
+<h3>What I would change</h3>
+<p>The best forecast was for Kranj and the worst for Nova Gorica. The 7-day model's average MSE (1920) was oddly far above the 30-day model's (17.7), even though its curves looked better. That result needs investigating.</p>
+<p>A stronger setup would train one model across all municipalities, with each batch mixing sequences from different towns, so it sees more varied examples per update.</p>
+</div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><div class="credit">
+<p class="course"><strong>Advanced Machine Learning (NSU) · 2022/23</strong><br>
+Faculty of Mathematics and Physics<br>
+University of Ljubljana</p>
+</div>
+<a href="https://github.com/vitorozman/Advanced_ML/blob/main/DN1/Porocilo/porociloDN1_2.pdf">Model selection report ↗</a>
+<a href="https://github.com/vitorozman/Advanced_ML/blob/main/DN4/Porocilo/porociloDN4_1.pdf">Equation discovery report ↗</a>
+<a href="https://github.com/vitorozman/Advanced_ML/blob/main/DN5/Porocilo/porocilloDN5_1.pdf">Forecasting report ↗</a>
+</div></footer>
+<script>
+const D={"k": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "raw": [0.5775, 0.586, 0.5993, 0.6004, 0.6047, 0.6064, 0.6045, 0.6093, 0.6161, 0.6192, 0.6289, 0.6371, 0.6513, 0.647, 0.6477, 0.644, 0.6455, 0.6454, 0.6461, 0.6431, 0.6474, 0.6513, 0.6476, 0.6471, 0.6451, 0.6448, 0.6464, 0.6455, 0.6449, 0.6489], "sc": [0.7529, 0.8023, 0.8336, 0.8484, 0.8513, 0.8565, 0.8512, 0.8505, 0.8587, 0.8626, 0.8653, 0.8669, 0.8655, 0.8675, 0.8673, 0.8685, 0.8724, 0.8761, 0.8756, 0.8767, 0.8779, 0.8788, 0.8778, 0.8771, 0.8742, 0.8742, 0.8747, 0.877, 0.8733, 0.873]};
+const svg=document.getElementById('knn'),ns='http://www.w3.org/2000/svg',W=520,H=330,L=46,R=12,T=14,B=34,lo=.55,hi=.9;
+const x=k=>L+(k-1)/29*(W-L-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+const el=(n,a,p=svg)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+for(let v=.55;v<=.901;v+=.05){el('line',{class:'grid',x1:L,x2:W-R,y1:y(v),y2:y(v)});el('text',{class:'ax',x:L-8,y:y(v)+4,'text-anchor':'end'}).textContent=v.toFixed(2)}
+[1,5,10,15,20,25,30].forEach(k=>el('text',{class:'ax',x:x(k),y:H-12,'text-anchor':'middle'}).textContent=k);
+const path=s=>D[s].map((v,i)=>(i?'L':'M')+x(D.k[i]).toFixed(1)+','+y(v).toFixed(1)).join('');
+const ghost=el('path',{class:'ghost'}),line=el('path',{class:'line'}),hov=el('line',{class:'hover',y1:T,y2:H-B,opacity:0});
+const dots=D.k.map(k=>el('circle',{cx:x(k),r:3.2}));
+const out=document.getElementById('readout');let cur='sc';
+function draw(s){cur=s;line.setAttribute('d',path(s));ghost.setAttribute('d',path(s=='sc'?'raw':'sc'));dots.forEach((c,i)=>c.setAttribute('cy',y(D[s][i])));
+ document.querySelectorAll('.switch2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==s));
+ const m=Math.max(...D[s]),i=D[s].indexOf(m);out.textContent=(s=='sc'?'Scaled':'Raw')+' features: best AUC '+m.toFixed(3)+' at k = '+D.k[i]}
+document.querySelectorAll('.switch2 button').forEach(b=>b.onclick=()=>draw(b.dataset.s));
+svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;const k=Math.min(30,Math.max(1,Math.round((px-L)/(W-L-R)*29+1)));
+ hov.setAttribute('x1',x(k));hov.setAttribute('x2',x(k));hov.setAttribute('opacity',1);out.textContent='k = '+k+' · raw '+D.raw[k-1].toFixed(3)+' · scaled '+D.sc[k-1].toFixed(3)});
+svg.addEventListener('pointerleave',()=>{hov.setAttribute('opacity',0);draw(cur)});
+draw('sc');
+</script></body></html>
